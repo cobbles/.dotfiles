@@ -17,6 +17,8 @@ input "type:keyboard" {
     xkb_options caps:ctrl_modifier
 }
 
+seat * xcursor_theme Adwaita 24
+
 ### Colours
 set $drac_bg      #282a36
 set $drac_curr    #44475a

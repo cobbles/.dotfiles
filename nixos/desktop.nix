@@ -26,6 +26,14 @@ in
     papirus-icon-theme
   ];
 
+  # matches gtk-cursor-theme-name in the gtk configs; sway sets it via `seat` in its config
+  home.pointerCursor = {
+    enable = true;
+    package = pkgs.adwaita-icon-theme;
+    name = "Adwaita";
+    size = 24;
+  };
+
   home.file = {
     ".alacritty.toml".source = link "alacritty/.alacritty.toml";
     ".gtkrc-2.0".source = link "gtk/.gtkrc-2.0";
