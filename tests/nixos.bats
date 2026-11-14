@@ -53,6 +53,11 @@ config() {
     packages=$(nix eval --json "$flake#nixosConfigurations.laptop.config.home-manager.users.tom.home.packages" --apply 'map (p: p.pname or p.name)')
     [[ $packages == *'"herdr"'* ]]
     [[ $(nix eval --json "$flake#nixosConfigurations.desktop.config.services.tailscale.extraSetFlags") == *'"--ssh"'* ]]
+
+    @test "the adwaita cursor theme is installed and sway uses it" {
+    [ "$(config laptop home-manager.users.tom.home.pointerCursor.name)" = Adwaita ]
+    [ "$(nix eval "$flake#nixosConfigurations.laptop.config.home-manager.users.tom.home.pointerCursor.package.pname")" = '"adwaita-icon-theme"' ]
+    grep -q '^seat \* xcursor_theme Adwaita 24$' "$BATS_TEST_DIRNAME/../home/sway/.config/sway/config"
 }
 
 @test "mise is installed and activated in zsh" {
