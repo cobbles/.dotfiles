@@ -16,6 +16,8 @@ config() {
 }
 
 @test "desktop config builds and is named desktop" {
+    grep -q hardwarePlaceholder "$flake/hosts/desktop/hardware-configuration.nix" &&
+        skip "desktop still has the placeholder hardware config"
     run config desktop system.build.toplevel.drvPath
     [ "$status" -eq 0 ]
     [ "$(config desktop networking.hostName)" = desktop ]
@@ -81,4 +83,11 @@ config() {
     [ "$(nix eval --json "$flake#nixosConfigurations.laptop.config.nix.gc.dates")" = '["weekly"]' ]
     [ "$(config laptop nix.gc.options)" = "--delete-older-than 14d" ]
     [ "$(nix eval "$flake#nixosConfigurations.laptop.config.nix.settings.auto-optimise-store")" = true ]
+}
+
+@test "a machine with the placeholder hardware config refuses to build" {
+    run nix eval --raw "$flake#nixosConfigurations.laptop" \
+        --apply 'c: (c.extendModules { modules = [ { hardwarePlaceholder = true; } ]; }).config.system.build.toplevel.drvPath'
+    [ "$status" -ne 0 ]
+    [[ $output == *"nixos-generate-config"* ]]
 }

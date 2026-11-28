@@ -17,8 +17,10 @@ setup() {
     cat > "$stubs/git" << EOF
 #!/bin/sh
 echo "git \$*" >> "$log"
-for dest; do :; done
-mkdir -p "\$dest/nixos/hosts/laptop" "\$dest/nixos/hosts/desktop"
+if [ "\$1" = clone ]; then
+    for dest; do :; done
+    mkdir -p "\$dest/nixos/hosts/laptop" "\$dest/nixos/hosts/desktop"
+fi
 EOF
     # nixos-generate-config writes a hardware config, like the real one
     cat > "$stubs/nixos-generate-config" << EOF
@@ -122,4 +124,12 @@ nixos-enter --root $MNT -c passwd tom"
     run bash "$script"
     [ "$status" -eq 0 ]
     grep -q 'experimental-features = nix-command flakes' "$BATS_TEST_TMPDIR/nix_config"
+}
+
+@test "commits this machine's hardware config so the next rebuild can boot" {
+    answer laptop /dev/nvme0n1 yes
+    run bash "$script"
+    [ "$status" -eq 0 ]
+    grep -q '^git .*commit .*nixos/hosts/laptop/hardware-configuration.nix' "$log"
+    [[ $output == *"git push"* ]]
 }
