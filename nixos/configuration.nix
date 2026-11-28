@@ -3,6 +3,7 @@
 {
   nixpkgs.config.allowUnfree = true;
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10; # each entry is a kernel + initrd on the 1 GB /boot
   boot.loader.efi.canTouchEfiVariables = true;
   time.timeZone = "Australia/Melbourne";
 
@@ -16,6 +17,12 @@
     "nix-command"
     "flakes"
   ];
+  nix.settings.auto-optimise-store = true;
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
   users.users.tom = {
     isNormalUser = true;
