@@ -63,6 +63,10 @@ partition "$disk"
 
 nixos-generate-config --root "$mnt"
 cp "$mnt/etc/nixos/hardware-configuration.nix" "$clone/nixos/hosts/$host/"
+# committed so later rebuilds use it; the ISO has no git identity, so give it one
+hardware=nixos/hosts/$host/hardware-configuration.nix
+git_ -C "$clone" -c user.name="nixos install" -c user.email="root@$host" \
+    commit -q -m "chore: add $host hardware config" -- "$hardware"
 
 dotfiles=$mnt/home/tom/personal/.dotfiles
 mkdir -p "$(dirname "$dotfiles")"
@@ -77,3 +81,4 @@ until nixos-enter --root "$mnt" -c 'passwd tom' <&3; do :; done
 
 echo
 echo "✅ Installed $host. Remove the USB stick, then run: reboot"
+echo "Its hardware config is committed but not pushed: once your SSH key is set up, run git push in ~/personal/.dotfiles"

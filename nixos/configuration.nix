@@ -1,6 +1,8 @@
 # Shared by every machine: full sway desktop. Per-machine bits live in hosts/<name>/.
 { pkgs, inputs, ... }:
 {
+  imports = [ ./hardware-check.nix ];
+
   nixpkgs.config.allowUnfree = true;
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 10; # each entry is a kernel + initrd on the 1 GB /boot

@@ -1,6 +1,7 @@
 # Placeholder: nixos/install replaces this with the real one when installing
 # this machine. Commit it afterwards.
 {
+  hardwarePlaceholder = true;
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";

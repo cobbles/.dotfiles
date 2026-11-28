@@ -138,16 +138,15 @@ Switch the repo to SSH:
 git -C ~/personal/.dotfiles remote set-url origin git@github.com:cobbles/.dotfiles.git
 ```
 
-**2. NixOS only: commit the hardware config**
+**2. NixOS only: push the hardware config**
 
-The installer wrote this machine's hardware config into the repo. Use `laptop` or `desktop`:
+The installer committed this machine's hardware config. Push it so the other machines get it:
 
 ```
-cd ~/personal/.dotfiles
-git add nixos/hosts/laptop/hardware-configuration.nix
-git commit -m "chore: add laptop hardware config"
-git push
+git -C ~/personal/.dotfiles push
 ```
+
+Until a machine's real hardware config is committed, its build refuses to run, because the placeholder can't find the disk at boot.
 
 **3. Add per-machine settings**
 
