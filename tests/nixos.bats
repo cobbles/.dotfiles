@@ -71,3 +71,14 @@ config() {
     packages=$(nix eval --json "$flake#nixosConfigurations.laptop.config.home-manager.users.tom.home.packages" --apply 'map (p: p.pname or p.name)')
     [[ $packages == *'"jq"'* ]]
 }
+
+@test "old boot entries are pruned so /boot doesn't fill up" {
+    [ "$(nix eval "$flake#nixosConfigurations.laptop.config.boot.loader.systemd-boot.configurationLimit")" = 10 ]
+}
+
+@test "the nix store is garbage collected and deduplicated" {
+    [ "$(nix eval "$flake#nixosConfigurations.laptop.config.nix.gc.automatic")" = true ]
+    [ "$(nix eval --json "$flake#nixosConfigurations.laptop.config.nix.gc.dates")" = '["weekly"]' ]
+    [ "$(config laptop nix.gc.options)" = "--delete-older-than 14d" ]
+    [ "$(nix eval "$flake#nixosConfigurations.laptop.config.nix.settings.auto-optimise-store")" = true ]
+}
