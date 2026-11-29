@@ -12,6 +12,12 @@
     [ "$status" -eq 0 ]
 }
 
+@test "zsh prompt shows which machine this is" {
+    run zsh -i -c 'print -P -- "$PROMPT"'
+    [ "$status" -eq 0 ]
+    [[ $output == *"$(hostname) "*➜* ]]
+}
+
 @test "tmux loads the dracula theme" {
     tmux -L bats -f ~/.tmux.conf new-session -d
     run tmux -L bats show -gv status-left
