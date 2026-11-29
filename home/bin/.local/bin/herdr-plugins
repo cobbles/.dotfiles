@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Install herdr plugins at pinned commits. Safe to re-run; dotfiles-switch runs it.
+set -e
+
+# owner/repo, plugin id, commit to install
+plugins=(
+    "persiyanov/herdr-reviewr persiyanov.reviewr bb71050caa5d3a0b1a414527783eb7a772447f9f" # v0.52.2
+)
+
+command -v herdr > /dev/null || exit 0
+if ! installed=$(herdr plugin list --json 2> /dev/null); then
+    echo "[herdr-plugins] herdr isn't running; start it and re-run herdr-plugins"
+    exit 0
+fi
+
+for entry in "${plugins[@]}"; do
+    read -r repo id commit <<< "$entry"
+    [[ $installed == *"\"resolved_commit\":\"$commit\""* ]] && continue
+    # reinstalling is how herdr updates a plugin; its config is kept
+    [[ $installed == *"\"plugin_id\":\"$id\""* ]] && herdr plugin uninstall "$id"
+    herdr plugin install "$repo" --ref "$commit" --yes
+done

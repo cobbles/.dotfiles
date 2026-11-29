@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the dotfiles: nixos-rebuild on NixOS, stow elsewhere.
+# Apply the dotfiles: nixos-rebuild on NixOS, stow elsewhere, then install herdr plugins.
 set -e
 dotfiles=$(cd "$(dirname "$(readlink -f "$0")")/../../../.." && pwd)
 
@@ -8,3 +8,6 @@ if [[ -e /etc/NIXOS ]]; then
 else
     "$dotfiles/wsl/install"
 fi
+
+# herdr plugins can't be declared in its config, so install them at pinned commits
+"$dotfiles/home/bin/.local/bin/herdr-plugins"
