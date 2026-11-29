@@ -13,6 +13,10 @@ export SAVEHIST=10000
 # Plugins (see wsl/plugins.zsh, nixos/core.nix)
 [[ -r ~/.config/zsh/plugins.zsh ]] && source ~/.config/zsh/plugins.zsh
 
+# Show the hostname in the prompt so laptop and desktop are easy to tell apart.
+# The dracula theme only shows it over ssh and after the arrow, so put it first.
+PROMPT="%F{magenta}%B%m $PROMPT"
+
 # keybinds
 bindkey -e
 bindkey '^[[1;5C' forward-word
