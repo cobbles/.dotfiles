@@ -71,3 +71,12 @@
     grep -qx "$BATS_TEST_TMPDIR/home/work" "$BATS_TEST_TMPDIR/choices"
     grep -qx "$BATS_TEST_TMPDIR/home/work/project" "$BATS_TEST_TMPDIR/choices"
 }
+
+@test "herdr config is valid, puts tabs at the bottom and toggles reviewr with prefix+f" {
+    command -v herdr > /dev/null || skip "herdr isn't installed"
+    config="$BATS_TEST_DIRNAME/../home/herdr/.config/herdr/config.toml"
+    run herdr config check
+    [ "$status" -eq 0 ]
+    grep -qx 'tab_bar_position = "bottom"' "$config"
+    grep -A3 -x 'key = "prefix+f"' "$config" | grep -qx 'command = "persiyanov.reviewr.toggle"'
+}
