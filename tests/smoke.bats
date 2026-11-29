@@ -83,3 +83,41 @@
     grep -qx 'tab_bar_position = "bottom"' "$config"
     grep -A3 -x 'key = "prefix+f"' "$config" | grep -qx 'command = "persiyanov.reviewr.toggle"'
 }
+
+# a fake herdr that logs its calls and prints $1 for `herdr plugin list --json`
+herdr_stub() {
+    mkdir -p "$BATS_TEST_TMPDIR/bin"
+    cat > "$BATS_TEST_TMPDIR/bin/herdr" << STUB
+#!/bin/sh
+echo "herdr \$*" >> "$BATS_TEST_TMPDIR/herdr-calls"
+[ "\$1 \$2" = "plugin list" ] && echo '$1'
+exit 0
+STUB
+    chmod +x "$BATS_TEST_TMPDIR/bin/herdr"
+    touch "$BATS_TEST_TMPDIR/herdr-calls"
+}
+
+herdr_plugins="$BATS_TEST_DIRNAME/../home/bin/.local/bin/herdr-plugins"
+
+@test "herdr-plugins installs reviewr at its pinned commit when it's missing" {
+    herdr_stub '{"result":{"plugins":[]}}'
+    PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$herdr_plugins"
+    [ "$status" -eq 0 ]
+    grep -qE '^herdr plugin install persiyanov/herdr-reviewr --ref [0-9a-f]{40} --yes$' "$BATS_TEST_TMPDIR/herdr-calls"
+}
+
+@test "herdr-plugins leaves reviewr alone when its pinned commit is installed" {
+    commit=$(grep -oE '[0-9a-f]{40}' "$herdr_plugins")
+    herdr_stub "{\"plugin_id\":\"persiyanov.reviewr\",\"resolved_commit\":\"$commit\"}"
+    PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$herdr_plugins"
+    [ "$status" -eq 0 ]
+    ! grep -q 'plugin install' "$BATS_TEST_TMPDIR/herdr-calls"
+}
+
+@test "herdr-plugins reinstalls reviewr when another commit is installed" {
+    herdr_stub '{"plugin_id":"persiyanov.reviewr","resolved_commit":"0000000000000000000000000000000000000000"}'
+    PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$herdr_plugins"
+    [ "$status" -eq 0 ]
+    grep -qx 'herdr plugin uninstall persiyanov.reviewr' "$BATS_TEST_TMPDIR/herdr-calls"
+    grep -q '^herdr plugin install persiyanov/herdr-reviewr ' "$BATS_TEST_TMPDIR/herdr-calls"
+}
