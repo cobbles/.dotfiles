@@ -6,6 +6,7 @@ auto_switch = false
 
 [ui]
 agent_panel_scope = "current"
+tab_bar_position = "bottom"
 
 [ui.sound]
 enabled = false
@@ -15,3 +16,10 @@ delivery = "herdr"
 
 [keys]
 prefix = "ctrl+space"
+
+# review the agent's changes in reviewr (plugin persiyanov.reviewr)
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "persiyanov.reviewr.toggle"
+description = "toggle reviewr"
