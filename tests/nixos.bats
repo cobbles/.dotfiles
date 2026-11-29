@@ -96,3 +96,8 @@ config() {
     files=$(nix eval --json "$flake#nixosConfigurations.laptop.config.home-manager.users.tom.xdg.configFile" --apply builtins.attrNames)
     [[ $files == *'"herdr/plugins/config/persiyanov.reviewr/config.toml"'* ]]
 }
+
+@test "desktop doesn't wait for its TPM, which its firmware advertises but the kernel can't start" {
+    [ "$(nix eval "$flake#nixosConfigurations.desktop.config.systemd.tpm2.enable")" = false ]
+    [ "$(nix eval "$flake#nixosConfigurations.laptop.config.systemd.tpm2.enable")" = true ]
+}
