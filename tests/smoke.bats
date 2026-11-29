@@ -53,6 +53,7 @@
     [ "$(readlink -f ~/.tmux.conf)" = "$repo/home/tmux/.tmux.conf" ]
     [ "$(readlink -f ~/.config/nvim)" = "$repo/home/nvim/.config/nvim" ]
     [ "$(readlink -f ~/.config/herdr/config.toml)" = "$repo/home/herdr/.config/herdr/config.toml" ]
+    [ "$(readlink -f ~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml)" = "$repo/home/herdr/.config/herdr/plugins/config/persiyanov.reviewr/config.toml" ]
     [ "$(readlink -f ~/.local/bin/t)" = "$repo/home/bin/.local/bin/t" ]
 }
 
@@ -60,6 +61,8 @@
     [ ! -L ~/.config ]
     [ ! -L ~/.local ]
     [ ! -L ~/.local/bin ]
+    # herdr installs plugins here, so it must not link back into the repo
+    [ ! -L ~/.config/herdr/plugins ]
 }
 
 @test "t offers ~/work itself as a session option" {

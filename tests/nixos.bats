@@ -91,3 +91,8 @@ config() {
     [ "$status" -ne 0 ]
     [[ $output == *"nixos-generate-config"* ]]
 }
+
+@test "reviewr's config is linked from the dotfiles" {
+    files=$(nix eval --json "$flake#nixosConfigurations.laptop.config.home-manager.users.tom.xdg.configFile" --apply builtins.attrNames)
+    [[ $files == *'"herdr/plugins/config/persiyanov.reviewr/config.toml"'* ]]
+}
