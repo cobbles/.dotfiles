@@ -49,5 +49,7 @@ in
     "i3status-rust".source = link "i3status-rust/.config/i3status-rust";
     "nwg-displays".source = link "nwg-displays/.config/nwg-displays";
     "gtk-3.0/settings.ini".source = link "gtk/.config/gtk-3.0/settings.ini";
+    "herdr-app/settings.json".source = link "herdr-app/.config/herdr-app/settings.json";
+    "herdr-app/themes/dracula.json".source = link "herdr-app/.config/herdr-app/themes/dracula.json";
   };
 }
