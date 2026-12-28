@@ -15,7 +15,7 @@
 
   fileSystems."/" =
     { device = "/dev/disk/by-uuid/160e1aaa-5a06-4a12-8fcd-98e6d0277733";
-      fsType = "ext2";
+      fsType = "ext4";
     };
 
   fileSystems."/boot" =
