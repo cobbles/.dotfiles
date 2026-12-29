@@ -19,6 +19,8 @@ in
 
   home.packages = with pkgs; [
     gh
+    awscli2
+    groff # aws --help renders its pages with groff (mandoc's `man` clashes with home-manager's man-db)
     tmux
     herdr
     mise
@@ -31,6 +33,7 @@ in
     gnumake
     unzip
     curl
+    dig
     lua-language-server
     helm-ls
     yaml-language-server
