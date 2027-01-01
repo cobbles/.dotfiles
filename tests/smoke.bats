@@ -84,6 +84,10 @@
     grep -A3 -x 'key = "prefix+f"' "$config" | grep -qx 'command = "persiyanov.reviewr.toggle"'
 }
 
+@test "reviewr opens as an overlay" {
+    grep -qx 'toggle_placement = "overlay"' "$BATS_TEST_DIRNAME/../home/herdr/.config/herdr/plugins/config/persiyanov.reviewr/config.toml"
+}
+
 # a fake herdr that logs its calls and prints $1 for `herdr plugin list --json`
 herdr_stub() {
     mkdir -p "$BATS_TEST_TMPDIR/bin"
