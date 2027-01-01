@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Install Herdr desktop app mods at pinned versions. Safe to re-run; dotfiles-switch runs it.
+set -e
+
+nvim_version=v1.4.0                                         # ChmaraX/herdr-nvim release
+# jakub-tucek/herdr-annotator has no releases. Its next commit (0dd54d4) needs gpui's ScrollHandle, newer
+# than nixpkgs' herdr-desktop 0.1.13; move this on once herdr-desktop is bumped (`herdr-app check` says)
+annotator_commit=36d1db9c076f4309f3a9a59e847958f1a3d8e094
+annotator_src=~/.local/src/herdr-annotator                  # its receipt pins this path; don't move it
+# herdr-nvim clones Herdr's main layout into this on first install; Annotator's Changes panel goes in it too
+layout=main-copy
+
+app_home=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
+command -v herdr-app > /dev/null || exit 0
+if ! herdr-app status > /dev/null 2>&1; then
+    echo "[herdr-app-mods] the Herdr app isn't running; start it and re-run herdr-app-mods"
+    exit 0
+fi
+
+# the mods' installers need tools NixOS doesn't put on PATH
+if [[ -z $HERDR_APP_MODS_SHELL ]]; then
+    HERDR_APP_MODS_SHELL=1 exec nix shell nixpkgs#jq nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc nixpkgs#python3 -c "$0" "$@"
+fi
+
+# herdr-nvim: nvim sidebar, file tree and agent-file picker
+if ! grep -qs "\"by\": \"herdr-nvim ${nvim_version#v}\"" "$app_home"/mods/herdr-nvim/gen/*/install.json; then
+    curl -fsSL "https://raw.githubusercontent.com/ChmaraX/herdr-nvim/$nvim_version/install.sh" |
+        sh -s -- --app --version "$nvim_version"
+fi
+# it binds cmd-e/cmd-shift-e/cmd-o, but sway owns Super+e and Super+Shift+e; use its alt keys (as on Windows).
+# Re-done each run since a herdr-nvim upgrade adds the cmd keys back.
+keys="$app_home/keys.json"
+jq '.global |= (with_entries(select(.value | IN("mod.open:herdr-nvim", "herdr-nvim.reveal", "herdr-nvim.pick") | not))
+    + {"alt-e": "mod.open:herdr-nvim", "alt-shift-e": "herdr-nvim.reveal", "alt-o": "herdr-nvim.pick"})' \
+    "$keys" > "$keys.tmp" && mv "$keys.tmp" "$keys"
+
+# Annotator: review diffs and send comments to the agent, from the Changes panel
+receipt=~/.local/share/herdr-annotator/install.json
+if [[ $(jq -r .commit "$receipt" 2> /dev/null) != "$annotator_commit" ]]; then
+    [[ -d $annotator_src ]] || git clone -q https://github.com/jakub-tucek/herdr-annotator.git "$annotator_src"
+    git -C "$annotator_src" fetch -q origin
+    git -C "$annotator_src" checkout -q "$annotator_commit"
+    python3 "$annotator_src/scripts/install.py" --layout "$layout"
+fi

@@ -11,3 +11,5 @@ fi
 
 # herdr plugins can't be declared in its config, so install them at pinned commits
 "$dotfiles/home/bin/.local/bin/herdr-plugins"
+# and the same for the Herdr desktop app's mods
+"$dotfiles/home/bin/.local/bin/herdr-app-mods"

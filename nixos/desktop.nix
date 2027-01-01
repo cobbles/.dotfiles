@@ -24,6 +24,7 @@ in
     firefox
     herdr-desktop # herdr-app; finds herdr-core itself
     herdr-core # hc, to drive the app's terminals from a shell
+    python3 # the Annotator mod checks for updates with python3 and locks its editors until that answers
     dracula-theme
     papirus-icon-theme
   ];
