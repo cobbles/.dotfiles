@@ -22,6 +22,8 @@ in
     swappy
     wl-clipboard # clip-copy, nvim clipboard
     firefox
+    herdr-desktop # herdr-app; finds herdr-core itself
+    herdr-core # hc, to drive the app's terminals from a shell
     dracula-theme
     papirus-icon-theme
   ];
