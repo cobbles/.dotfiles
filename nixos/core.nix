@@ -18,7 +18,6 @@ in
   home.stateVersion = "26.05";
 
   home.packages = with pkgs; [
-    gh
     awscli2
     groff # aws --help renders its pages with groff (mandoc's `man` clashes with home-manager's man-db)
     tmux
@@ -47,6 +46,12 @@ in
       name = "Tom Molloy";
       email = "cobbles@molloy.cloud";
     };
+  };
+
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true; # git logs in to github.com through gh
+    settings.git_protocol = "https";
   };
 
   home.file = {
