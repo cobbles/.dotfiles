@@ -245,41 +245,10 @@ bindsym Print exec 'grim -g "$(slurp)" - | swappy -f -'
 #
 # Status Bar:
 #
-# Read `man 5 sway-bar` for more information about this section.
-# bar {
-#     # position bottom
-
-#     # When the status_command prints a new line to stdout, swaybar updates.
-#     # The default just shows the current date and time.
-#     status_command while date +'%Y-%m-%d %I:%M %p'; do sleep 1; done
-#     status_command while date +'%Y-%m-%d %I:%M %p'; do sleep 1; done
-
-
-#     colors {
-#         statusline #ffffff
-#         background #323232
-#         inactive_workspace #32323200 #32323200 #5c5c5c
-#     }
-# }
+# waybar, configured in ~/.config/waybar. Not swaybar: 1.12 leaks memory on every status
+# line (swaywm/sway#9572), ~2.5 GB a day with i3status-rs. sway starts it and restarts it on reload.
 bar {
-    position bottom
-    height 32
-    status_padding 2
-    status_command i3status-rs
-    tray_output none
-    font DroidSansM Nerd Font
-    
-    colors {
-        background $drac_bg
-        statusline $drac_fg
-        separator  $drac_comment
-
-        #                  border        bg           text
-        focused_workspace  $drac_purple  $drac_purple $drac_bg
-        active_workspace   $drac_curr    $drac_curr   $drac_fg
-        inactive_workspace $drac_bg      $drac_bg     $drac_fg
-        urgent_workspace   $drac_red     $drac_red    $drac_fg
-    }
+    swaybar_command waybar
 }
 
 

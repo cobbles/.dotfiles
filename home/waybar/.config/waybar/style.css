@@ -45,6 +45,21 @@ window#waybar {
   background: @selection;
 }
 #clock {
-  padding: 0 4px;
+  padding: 0 12px;
   background: @background;
+}
+/* the gap between modules: each gets padding, so spacing in config stays 0 */
+#pulseaudio,
+#backlight,
+#tray,
+#cpu,
+#memory,
+#battery {
+  padding: 0 12px;
+}
+.modules-left {
+  margin-left: 4px;
+}
+.modules-right {
+  margin-right: 4px;
 }
